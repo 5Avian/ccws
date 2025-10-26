@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>ccws</title>
+</head>
+<body>
+    <script type="module">
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const socket = new WebSocket("/in");
+        const recorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
+        recorder.addEventListener("dataavailable", event => {
+            socket.send(event.data);
+            console.log("sent", event.data);
+        });
+        socket.addEventListener("open", () => {
+            recorder.start(125);
+            console.log("started", recorder.state);
+        });
+    </script>
+</body>
+</html>
